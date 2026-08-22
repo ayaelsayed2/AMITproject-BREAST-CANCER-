@@ -3,7 +3,6 @@ import tensorflow as tf
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
-from tensorflow.keras.applications.vgg16 import preprocess_input
 
 # 1. Page Configuration
 st.set_page_config(
@@ -76,20 +75,28 @@ with col2:
     else:
         if st.button("Analyze Image"):
             with st.spinner("Analyzing medical features..."):
-                # Preprocessing matched specifically for VGG16
+                # ==========================================================
+                # Preprocessing MUST match exactly what was used in training
+                # (project.py / train.py used: resize to 224x224 then
+                # divide by 255.0). Using a different preprocessing method
+                # here (like vgg16's built-in preprocess_input) would feed
+                # the model data in a format it never learned, and hurt
+                # accuracy badly even though the model itself is accurate.
+                # ==========================================================
                 size = (224, 224)
                 image_resized = ImageOps.fit(image, size, Image.Resampling.LANCZOS)
                 img_array = np.asarray(image_resized, dtype=np.float32)
-                
-                # VGG16 Preprocessing Input
-                img_preprocessed = preprocess_input(img_array)
-                img_reshape = np.expand_dims(img_preprocessed, axis=0)
+                img_normalized = img_array / 255.0
+
+                img_reshape = np.expand_dims(img_normalized, axis=0)
                 
                 # Prediction
-                prediction = model.predict(img_reshape)[0]
-                
-                # Softmax / Probability Normalization
-                probabilities = tf.nn.softmax(prediction).numpy()
+                # NOTE: The model's last layer already has activation='softmax',
+                # so model.predict() already returns normalized probabilities
+                # that sum to 1. Applying tf.nn.softmax() again on top of that
+                # would distort the confidence scores. We use the raw output
+                # directly instead.
+                probabilities = model.predict(img_reshape)[0]
                 
                 class_names = ['Benign', 'Malignant', 'Normal']
                 result_idx = np.argmax(probabilities)
