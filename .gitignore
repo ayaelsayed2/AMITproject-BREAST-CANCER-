@@ -1,0 +1,27 @@
+# Virtual environments
+venv/
+venvdatasets/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Datasets (too large for GitHub, mention download link in README instead)
+datasets/
+Datasets/
+
+# Trained models (too large for GitHub)
+*.h5
+*.keras
+
+# Processed data cache
+processed_data.npz
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code settings
+.vscode/
